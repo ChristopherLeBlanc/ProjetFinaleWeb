@@ -118,7 +118,8 @@ else
                         {
                             <!-- Actions sur ses propres DVDs -->
 
-                            <a asp-action="Modifier"
+                            <a asp-action="Edit"
+                               asp-controller="GestionFilms"
                                asp-route-id="@f.NoExemplaire"
                                class="btn btn-sm btn-outline-primary"
                                title="Modifier ce DVD">
