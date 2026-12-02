@@ -17,10 +17,9 @@
 
     string Liste(List<string> items) =>
         items.Any() ? string.Join(", ", items) : NonRenseigne;
-
-    string cheminImage = string.IsNullOrEmpty(Model.ImagePochette)
+    string cheminImage = string.IsNullOrWhiteSpace(Model.ImagePochette)
         ? "~/images/pochette-defaut.svg"
-        : "~/images/" + Model.ImagePochette;
+        : "~/images/" + Model.ImagePochette.Trim();
 }
 
 <h2>Détails du DVD</h2>

@@ -58,12 +58,17 @@ else
 
         @foreach (var f in Model)
         {
+            string imgSrc = string.IsNullOrWhiteSpace(f.ImagePochette)
+                 ? "~/images/pochette-defaut.svg"
+                 : "~/images/" + f.ImagePochette.Trim();
+
             <div class="col">
                 <div class="card h-100 @(f.EstEnMain ? "border-primary" : "")">
 
-                    <img src="@Url.Content(string.IsNullOrEmpty(f.ImagePochette) ? "~/images/pochette-defaut.svg" : f.ImagePochette)"
+                    <img src="@Url.Content(imgSrc)"
                          class="card-img-top pochette"
-                         alt="Pochette de @f.Titre" />
+                         alt="Pochette de @f.Titre"
+                         onerror="this.onerror=null;this.src='/images/pochette-defaut.svg';" />
 
                     <div class="card-body">
                         <h6 class="card-title">@f.Numero. @f.Titre</h6>
