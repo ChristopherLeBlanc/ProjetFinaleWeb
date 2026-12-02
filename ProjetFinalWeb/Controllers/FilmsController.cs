@@ -248,8 +248,6 @@ namespace ProjetFinalWeb.Controllers
             return View(films);
         }
         public IActionResult Modifier(int id) => View("AVenir");
-        public IActionResult Supprimer(int id) => View("AVenir");
-        public IActionResult Appropriation(int id) => View("AVenir");
         public IActionResult Courriel(int id) => View("AVenir");
     }
 }
