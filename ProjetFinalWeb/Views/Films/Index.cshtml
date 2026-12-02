@@ -131,7 +131,7 @@ else
                                 Modifier
                             </a>
 
-                            <a asp-controller="OperationsFilms" asp-action="Delete"
+                            <a asp-action="Supprimer"
                                asp-route-id="@f.NoExemplaire"
                                class="btn btn-sm btn-outline-danger"
                                title="Supprimer ce DVD">
@@ -149,7 +149,7 @@ else
                                 Courriel
                             </a>
 
-                            <a asp-controller="OperationsFilms" asp-action="Appropriation"
+                            <a asp-action="Appropriation"
                                asp-route-id="@f.NoExemplaire"
                                class="btn btn-sm btn-outline-success"
                                title="Indiquer que vous avez maintenant ce DVD en main">
