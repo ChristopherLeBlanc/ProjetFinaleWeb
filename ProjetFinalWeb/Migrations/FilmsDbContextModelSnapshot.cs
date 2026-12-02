@@ -155,6 +155,29 @@ namespace ProjetFinalWeb.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ProjetFinalWeb.Models.Acteur", b =>
+                {
+                    b.Property<int>("NoActeur")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Sexe")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("nchar(1)");
+
+                    b.HasKey("NoActeur");
+
+                    b.ToTable("Acteurs", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Acteurs_Sexe", "[Sexe] IN (N'F', N'H', N'N')");
+                        });
+                });
+
             modelBuilder.Entity("ProjetFinalWeb.Models.Categorie", b =>
                 {
                     b.Property<int>("NoCategorie")
@@ -277,6 +300,66 @@ namespace ProjetFinalWeb.Migrations
                     b.ToTable("Films", (string)null);
                 });
 
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmActeur", b =>
+                {
+                    b.Property<int>("NoFilm")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoActeur")
+                        .HasColumnType("int");
+
+                    b.HasKey("NoFilm", "NoActeur");
+
+                    b.HasIndex("NoActeur");
+
+                    b.ToTable("FilmsActeurs", (string)null);
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmLangue", b =>
+                {
+                    b.Property<int>("NoFilm")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoLangue")
+                        .HasColumnType("int");
+
+                    b.HasKey("NoFilm", "NoLangue");
+
+                    b.HasIndex("NoLangue");
+
+                    b.ToTable("FilmsLangues", (string)null);
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmSousTitre", b =>
+                {
+                    b.Property<int>("NoFilm")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoSousTitre")
+                        .HasColumnType("int");
+
+                    b.HasKey("NoFilm", "NoSousTitre");
+
+                    b.HasIndex("NoSousTitre");
+
+                    b.ToTable("FilmsSousTitres", (string)null);
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmSupplement", b =>
+                {
+                    b.Property<int>("NoFilm")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NoSupplement")
+                        .HasColumnType("int");
+
+                    b.HasKey("NoFilm", "NoSupplement");
+
+                    b.HasIndex("NoSupplement");
+
+                    b.ToTable("FilmsSupplements", (string)null);
+                });
+
             modelBuilder.Entity("ProjetFinalWeb.Models.Format", b =>
                 {
                     b.Property<int>("NoFormat")
@@ -290,6 +373,22 @@ namespace ProjetFinalWeb.Migrations
                     b.HasKey("NoFormat");
 
                     b.ToTable("Formats", (string)null);
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.Langue", b =>
+                {
+                    b.Property<int>("NoLangue")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Nom")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("Langue");
+
+                    b.HasKey("NoLangue");
+
+                    b.ToTable("Langues", (string)null);
                 });
 
             modelBuilder.Entity("ProjetFinalWeb.Models.Preference", b =>
@@ -336,6 +435,36 @@ namespace ProjetFinalWeb.Migrations
                     b.HasKey("NoRealisateur");
 
                     b.ToTable("Realisateurs", (string)null);
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.SousTitre", b =>
+                {
+                    b.Property<int>("NoSousTitre")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LangueSousTitre")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("NoSousTitre");
+
+                    b.ToTable("SousTitres", (string)null);
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.Supplement", b =>
+                {
+                    b.Property<int>("NoSupplement")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("NoSupplement");
+
+                    b.ToTable("Supplements", (string)null);
                 });
 
             modelBuilder.Entity("ProjetFinalWeb.Models.TypeUtilisateur", b =>
@@ -593,6 +722,82 @@ namespace ProjetFinalWeb.Migrations
                     b.Navigation("UtilisateurMAJ");
                 });
 
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmActeur", b =>
+                {
+                    b.HasOne("ProjetFinalWeb.Models.Acteur", "Acteur")
+                        .WithMany("FilmsActeurs")
+                        .HasForeignKey("NoActeur")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProjetFinalWeb.Models.Film", "Film")
+                        .WithMany()
+                        .HasForeignKey("NoFilm")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Acteur");
+
+                    b.Navigation("Film");
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmLangue", b =>
+                {
+                    b.HasOne("ProjetFinalWeb.Models.Film", "Film")
+                        .WithMany()
+                        .HasForeignKey("NoFilm")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProjetFinalWeb.Models.Langue", "Langue")
+                        .WithMany("FilmsLangues")
+                        .HasForeignKey("NoLangue")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Film");
+
+                    b.Navigation("Langue");
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmSousTitre", b =>
+                {
+                    b.HasOne("ProjetFinalWeb.Models.Film", "Film")
+                        .WithMany()
+                        .HasForeignKey("NoFilm")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProjetFinalWeb.Models.SousTitre", "SousTitre")
+                        .WithMany("FilmsSousTitres")
+                        .HasForeignKey("NoSousTitre")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Film");
+
+                    b.Navigation("SousTitre");
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.FilmSupplement", b =>
+                {
+                    b.HasOne("ProjetFinalWeb.Models.Film", "Film")
+                        .WithMany()
+                        .HasForeignKey("NoFilm")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProjetFinalWeb.Models.Supplement", "Supplement")
+                        .WithMany("FilmsSupplements")
+                        .HasForeignKey("NoSupplement")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Film");
+
+                    b.Navigation("Supplement");
+                });
+
             modelBuilder.Entity("ProjetFinalWeb.Models.Utilisateur", b =>
                 {
                     b.HasOne("ProjetFinalWeb.Models.TypeUtilisateur", "Type")
@@ -642,9 +847,29 @@ namespace ProjetFinalWeb.Migrations
                     b.Navigation("Utilisateur");
                 });
 
+            modelBuilder.Entity("ProjetFinalWeb.Models.Acteur", b =>
+                {
+                    b.Navigation("FilmsActeurs");
+                });
+
             modelBuilder.Entity("ProjetFinalWeb.Models.Exemplaire", b =>
                 {
                     b.Navigation("Emprunts");
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.Langue", b =>
+                {
+                    b.Navigation("FilmsLangues");
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.SousTitre", b =>
+                {
+                    b.Navigation("FilmsSousTitres");
+                });
+
+            modelBuilder.Entity("ProjetFinalWeb.Models.Supplement", b =>
+                {
+                    b.Navigation("FilmsSupplements");
                 });
 
             modelBuilder.Entity("ProjetFinalWeb.Models.TypeUtilisateur", b =>

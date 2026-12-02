@@ -4,7 +4,7 @@ namespace ProjetFinalWeb.ViewModels
     {
         public int Numero { get; set; }
         public int NoExemplaire { get; set; }
-        public string TitreFrancais { get; set; } = "";
+        public string Titre { get; set; } = "";
         public string? ImagePochette { get; set; }
         public string NomEmprunteur { get; set; } = "";
         public bool EstEnMain { get; set; }
