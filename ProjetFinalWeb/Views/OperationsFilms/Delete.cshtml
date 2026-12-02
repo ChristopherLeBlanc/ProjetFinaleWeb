@@ -1,0 +1,42 @@
+﻿@model ProjetFinalWeb.ViewModels.OperationFilmViewModel
+
+@{
+    ViewData["Title"] = "Supprimer un DVD";
+    bool pourUnAutre = User.IsInRole("SuperUtilisateur") || User.IsInRole("Administrateur");
+}
+
+<h2>Supprimer un DVD</h2>
+
+<partial name="_Messages" />
+
+<div class="card shadow-sm p-4">
+
+    <partial name="_FicheDvd" model="Model" />
+
+    <hr />
+
+    <div class="alert alert-warning mb-3" role="alert">
+        Voulez-vous vraiment supprimer ce DVD? Cette action est <strong>définitive</strong>.
+        @if (Model.NbExemplairesDuFilm <= 1)
+        {
+            <br />
+            <span>C'est le seul exemplaire de ce film : la fiche du film sera aussi supprimée.</span>
+        }
+        @if (pourUnAutre)
+        {
+            <br />
+            <span>Suppression effectuée pour le compte de : <strong>@Model.NomDetenteur</strong></span>
+        }
+    </div>
+
+    <form asp-action="Delete" asp-route-id="@Model.NoExemplaire" method="post" class="d-flex gap-2">
+        <button type="submit" class="btn btn-danger" title="Supprimer définitivement ce DVD">
+            Oui, supprimer
+        </button>
+        <a asp-controller="Films" asp-action="Index" class="btn btn-secondary"
+           title="Retourner à la liste des DVDs sans supprimer">
+            Retour à la liste des DVDs
+        </a>
+    </form>
+
+</div>

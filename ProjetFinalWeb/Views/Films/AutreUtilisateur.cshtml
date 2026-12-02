@@ -89,7 +89,7 @@ else
                                class="btn btn-sm btn-outline-primary"
                                title="Modifier ce DVD">Modifier</a>
 
-                            <a asp-action="Supprimer" asp-route-id="@f.NoExemplaire"
+                            <a asp-controller="OperationsFilms" asp-action="Delete" asp-route-id="@f.NoExemplaire"
                                class="btn btn-sm btn-outline-danger"
                                title="Supprimer ce DVD">Supprimer</a>
                         }
@@ -101,7 +101,7 @@ else
                                    class="btn btn-sm btn-outline-primary"
                                    title="Envoyer un courriel à @nomChoisi">Courriel</a>
 
-                                <a asp-action="Appropriation" asp-route-id="@f.NoExemplaire"
+                                <a asp-controller="OperationsFilms" asp-action="Appropriation" asp-route-id="@f.NoExemplaire"
                                    class="btn btn-sm btn-outline-success"
                                    title="Indiquer que vous avez maintenant ce DVD en main">M'approprier</a>
                             }
@@ -112,7 +112,7 @@ else
                                    class="btn btn-sm btn-outline-primary"
                                    title="Modifier ce DVD">Modifier</a>
 
-                                <a asp-action="Supprimer" asp-route-id="@f.NoExemplaire"
+                                <a asp-controller="OperationsFilms" asp-action="Delete" asp-route-id="@f.NoExemplaire"
                                    class="btn btn-sm btn-outline-danger"
                                    title="Supprimer ce DVD">Supprimer</a>
                             }

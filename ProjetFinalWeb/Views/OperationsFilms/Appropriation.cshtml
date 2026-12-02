@@ -1,0 +1,60 @@
+﻿@model ProjetFinalWeb.ViewModels.OperationFilmViewModel
+
+@{
+    ViewData["Title"] = "Appropriation d'un DVD";
+    bool estSuper = User.IsInRole("SuperUtilisateur");
+}
+
+<h2>Appropriation d'un DVD</h2>
+
+<partial name="_Messages" />
+
+<div class="card shadow-sm p-4">
+
+    <partial name="_FicheDvd" model="Model" />
+
+    <hr />
+
+    <form asp-action="Appropriation" asp-route-id="@Model.NoExemplaire" method="post">
+
+        @if (estSuper)
+        {
+            @*  *@
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">De (détenteur actuel)</label>
+                    <input class="form-control" value="@Model.NomDetenteur" readonly />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="NoNouveauDetenteur" class="form-label">À (nouveau détenteur)</label>
+                    <select asp-for="NoNouveauDetenteur" asp-items="Model.Utilisateurs"
+                            class="form-select" required
+                            title="Choisissez l'utilisateur qui aura maintenant ce DVD en main">
+                        <option value="">-- Choisir un utilisateur --</option>
+                    </select>
+                </div>
+            </div>
+            <div class="alert alert-info" role="alert">
+                Confirmez-vous que ce DVD change de main?
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info" role="alert">
+                Confirmez-vous avoir maintenant ce DVD en main?
+                (Il est présentement chez <strong>@Model.NomDetenteur</strong>.)
+            </div>
+        }
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success" title="Confirmer l'appropriation">
+                Confirmer
+            </button>
+            <a asp-controller="Films" asp-action="Index" class="btn btn-secondary"
+               title="Retourner à la liste des DVDs sans rien changer">
+                Retour à la liste des DVDs
+            </a>
+        </div>
+    </form>
+
+</div>
