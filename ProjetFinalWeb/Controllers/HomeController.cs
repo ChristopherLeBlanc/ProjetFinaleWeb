@@ -18,5 +18,12 @@ namespace ProjetFinalWeb.Controllers
         {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
+
+        [HttpGet]
+        public IActionResult AccesRefuse()
+        {
+            TempData["Erreur"] = "Vous n'avez pas le droit d'effectuer cette opération.";
+            return RedirectToAction("Index", "Films");
+        }
     }
 }

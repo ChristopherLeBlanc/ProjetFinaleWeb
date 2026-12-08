@@ -43,7 +43,7 @@ else
                            class="btn btn-sm btn-outline-secondary">Détails</a>
                         <a asp-action="Edit" asp-controller="GestionFilms" asp-route-id="@f.NoExemplaire"
                            class="btn btn-sm btn-outline-primary">Modifier</a>
-                        <a asp-action="Supprimer" asp-route-id="@f.NoExemplaire"
+                        <a asp-controller="OperationsFilms" asp-action="Delete" asp-route-id="@f.NoExemplaire"
                            class="btn btn-sm btn-outline-danger">Supprimer</a>
                     </div>
                 </div>

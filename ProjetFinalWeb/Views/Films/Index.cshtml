@@ -6,6 +6,7 @@
 }
 
 <h2>DVDs de tous les utilisateurs</h2>
+<partial name="~/Views/OperationsFilms/_Messages.cshtml" />
 
 <form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
 
@@ -87,7 +88,6 @@ else
                          class="card-img-top pochette"
                          alt="Pochette de @f.Titre"
                           />
-                    <small class="text-danger">[@f.ImagePochette]</small>
 
                     <div class="card-body">
 
@@ -149,12 +149,33 @@ else
                                 Courriel
                             </a>
 
-                            <a asp-controller="OperationsFilms" asp-action="Appropriation"
-                               asp-route-id="@f.NoExemplaire"
-                               class="btn btn-sm btn-outline-success"
-                               title="Indiquer que vous avez maintenant ce DVD en main">
-                                M'approprier
-                            </a>
+                            @if (User.IsInRole("Administrateur"))
+                            {
+                                <!-- L'admin peut modifier et supprimer, mais pas s'approprier -->
+                                <a asp-action="Edit"
+                                   asp-controller="GestionFilms"
+                                   asp-route-id="@f.NoExemplaire"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Modifier ce DVD">
+                                    Modifier
+                                </a>
+
+                                <a asp-controller="OperationsFilms" asp-action="Delete"
+                                   asp-route-id="@f.NoExemplaire"
+                                   class="btn btn-sm btn-outline-danger"
+                                   title="Supprimer ce DVD">
+                                    Supprimer
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="OperationsFilms" asp-action="Appropriation"
+                                   asp-route-id="@f.NoExemplaire"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="Indiquer que vous avez maintenant ce DVD en main">
+                                    M'approprier
+                                </a>
+                            }
                         }
 
                     </div>
