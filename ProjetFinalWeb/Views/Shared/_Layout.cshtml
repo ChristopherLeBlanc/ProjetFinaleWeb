@@ -120,8 +120,8 @@
                             {
                                 <!-- Gestion des utilisateurs (remplace Personnalisation pour l'admin) -->
                                 <li class="nav-item">
-                                    <a class="nav-link @(actionCourante == "GestionUtilisateurs" ? "active" : "")"
-                                       asp-controller="Films" asp-action="GestionUtilisateurs"
+                                    <a class="nav-link @(controleurCourant == "AdminUtilisateurs" ? "active" : "")"
+                                       asp-controller="AdminUtilisateurs" asp-action="Index"
                                        title="Gérer les utilisateurs et superutilisateurs">
                                         Gestion des utilisateurs
                                     </a>

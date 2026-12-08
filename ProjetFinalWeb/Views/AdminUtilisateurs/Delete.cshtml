@@ -1,0 +1,52 @@
+﻿@model ProjetFinalWeb.ViewModels.SupprimerUtilisateurViewModel
+
+@{
+    ViewData["Title"] = "Supprimer un utilisateur";
+}
+
+<h2>Supprimer un utilisateur</h2>
+
+<partial name="~/Views/OperationsFilms/_Messages.cshtml" />
+
+<div class="card shadow-sm p-4">
+
+    <dl class="row">
+        <dt class="col-sm-3">Prénom</dt>
+        <dd class="col-sm-9">@Model.Nom</dd>
+
+        <dt class="col-sm-3">Courriel</dt>
+        <dd class="col-sm-9">@Model.Courriel</dd>
+
+        <dt class="col-sm-3">Type</dt>
+        <dd class="col-sm-9">@(Model.Type == "S" ? "Superutilisateur" : "Utilisateur")</dd>
+
+        <dt class="col-sm-3">DVDs possédés</dt>
+        <dd class="col-sm-9">@Model.NbDvdsProprietaire</dd>
+    </dl>
+
+    @if (Model.NbDvdsProprietaire > 0)
+    {
+        <div class="alert alert-danger" role="alert">
+            Cet utilisateur est propriétaire de <strong>@Model.NbDvdsProprietaire</strong> DVD(s).
+            Supprimez ces DVDs avant de pouvoir supprimer l'utilisateur.
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">Retour au tableau des utilisateurs</a>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            Voulez-vous vraiment supprimer cet utilisateur? Cette action est <strong>définitive</strong>.
+        </div>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger"
+                    title="Supprimer définitivement cet utilisateur">
+                Oui, supprimer
+            </button>
+            <a asp-action="Index" class="btn btn-secondary"
+               title="Retourner au tableau sans supprimer">Annuler</a>
+        </form>
+    }
+
+</div>

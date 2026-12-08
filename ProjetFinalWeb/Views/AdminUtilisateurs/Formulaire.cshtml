@@ -1,0 +1,78 @@
+﻿@model ProjetFinalWeb.ViewModels.UtilisateurFormViewModel
+
+@{
+    ViewData["Title"] = Model.EstCreation ? "Ajouter un utilisateur" : "Modifier un utilisateur";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="card shadow-sm p-4">
+
+    <form asp-action="@(Model.EstCreation ? "Create" : "Edit")"
+          asp-route-id="@(Model.EstCreation ? null : Model.Id)"
+          method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label asp-for="NomUtilisateur" class="form-label"></label>
+                <input asp-for="NomUtilisateur" class="form-control"
+                       placeholder="Ex. : lucille (2 à 10 lettres)"
+                       title="Prénom de l'utilisateur, 2 à 10 caractères, doit débuter et se terminer par une lettre" />
+                <span asp-validation-for="NomUtilisateur" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Courriel" class="form-label"></label>
+                <input asp-for="Courriel" type="email" class="form-control"
+                       placeholder="Ex. : lucille@gmail.com"
+                       title="Adresse courriel unique de l'utilisateur" />
+                <span asp-validation-for="Courriel" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="TypeUtilisateur" class="form-label"></label>
+                <select asp-for="TypeUtilisateur" class="form-select"
+                        title="Un superutilisateur peut agir pour le compte des autres utilisateurs">
+                    <option value="U">Utilisateur</option>
+                    <option value="S">Superutilisateur</option>
+                </select>
+                <span asp-validation-for="TypeUtilisateur" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6"></div>
+
+            <div class="col-md-6">
+                <label asp-for="MotDePasse" class="form-label"></label>
+                <input asp-for="MotDePasse" class="form-control" autocomplete="new-password"
+                       placeholder="@(Model.EstCreation ? "Minimum 5 caractères, dont un chiffre" : "Laisser vide pour ne pas le changer")"
+                       title="Au moins 5 caractères, dont au moins un chiffre" />
+                <span asp-validation-for="MotDePasse" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Confirmation" class="form-label"></label>
+                <input asp-for="Confirmation" class="form-control" autocomplete="new-password"
+                       placeholder="Retapez le mot de passe"
+                       title="Retapez le mot de passe pour confirmer" />
+                <span asp-validation-for="Confirmation" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"
+               title="Retourner au tableau des utilisateurs sans enregistrer">Annuler</a>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
