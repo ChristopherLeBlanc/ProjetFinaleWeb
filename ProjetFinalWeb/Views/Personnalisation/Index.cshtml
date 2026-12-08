@@ -1,0 +1,121 @@
+﻿@model ProjetFinalWeb.ViewModels.PersonnalisationViewModel
+
+@{
+    ViewData["Title"] = "Personnalisation de l'environnement";
+}
+
+<h2>Personnalisation de l'environnement</h2>
+
+<partial name="~/Views/OperationsFilms/_Messages.cshtml" />
+
+<div class="row g-4">
+
+    <!-- Préférences -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 h-100">
+            <h5 class="mb-3">Mes préférences</h5>
+
+            <div class="mb-3">
+                <label class="form-label">Nom d'utilisateur</label>
+                <input class="form-control" value="@Model.NomUtilisateur" readonly
+                       title="Seul l'administrateur peut modifier le nom" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Courriel</label>
+                <input class="form-control" value="@Model.Courriel" readonly
+                       title="Seul l'administrateur peut modifier le courriel" />
+                <div class="form-text">Seul l'administrateur peut modifier le nom et le courriel.</div>
+            </div>
+
+            <hr />
+
+            <form asp-action="Preferences" method="post">
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="courrielAjout"
+                           name="courrielAjout" value="true" @(Model.CourrielAjout ? "checked" : null)
+                           title="Recevoir un courriel quand un DVD est ajouté" />
+                    <label class="form-check-label" for="courrielAjout">
+                        Me prévenir par courriel lors de l'ajout d'un DVD
+                    </label>
+                </div>
+
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" id="courrielRetrait"
+                           name="courrielRetrait" value="true" @(Model.CourrielRetrait ? "checked" : null)
+                           title="Recevoir un courriel quand un DVD est retiré" />
+                    <label class="form-check-label" for="courrielRetrait">
+                        Me prévenir par courriel lors du retrait d'un DVD
+                    </label>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="courrielAppropriation"
+                           name="courrielAppropriation" value="true" @(Model.CourrielAppropriation ? "checked" : null)
+                           title="Recevoir un courriel quand un DVD change de main" />
+                    <label class="form-check-label" for="courrielAppropriation">
+                        Me prévenir par courriel lors de l'appropriation d'un DVD
+                    </label>
+                </div>
+
+                <div class="mb-3">
+                    <label for="nbDvdsParPage" class="form-label">Nombre de DVDs affichés par page</label>
+                    <select id="nbDvdsParPage" name="nbDvdsParPage" class="form-select"
+                            asp-items="Model.ChoixNbDvds"
+                            title="Choisissez entre 6 et 99 DVDs par page (par pas de 3)"></select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Enregistrer les préférences</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mot de passe -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm p-4 h-100">
+            <h5 class="mb-3">Changer mon mot de passe</h5>
+
+            <form asp-action="ChangerMotDePasse" method="post">
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="MotDePasse.MotDePasseActuel" class="form-label"></label>
+                    <input asp-for="MotDePasse.MotDePasseActuel" class="form-control"
+                           placeholder="Votre mot de passe actuel"
+                           title="Entrez votre mot de passe actuel" autocomplete="current-password" />
+                    <span asp-validation-for="MotDePasse.MotDePasseActuel" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MotDePasse.NouveauMotDePasse" class="form-label"></label>
+                    <input asp-for="MotDePasse.NouveauMotDePasse" class="form-control"
+                           placeholder="Minimum 5 caractères, dont un chiffre"
+                           title="Au moins 5 caractères, dont au moins un chiffre" autocomplete="new-password" />
+                    <span asp-validation-for="MotDePasse.NouveauMotDePasse" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MotDePasse.Confirmation" class="form-label"></label>
+                    <input asp-for="MotDePasse.Confirmation" class="form-control"
+                           placeholder="Retapez le nouveau mot de passe"
+                           title="Retapez le nouveau mot de passe pour confirmer" autocomplete="new-password" />
+                    <span asp-validation-for="MotDePasse.Confirmation" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Changer le mot de passe</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<div class="mt-4">
+    <a asp-controller="Films" asp-action="Index" class="btn btn-secondary"
+       title="Retourner à la liste des DVDs">Retour à la liste des DVDs</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

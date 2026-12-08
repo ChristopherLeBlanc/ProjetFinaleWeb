@@ -65,9 +65,9 @@ namespace ProjetFinalWeb.Controllers
 
             requete = tri switch
             {
-                "nom"       => requete.OrderBy(x => x.NomDetenteur).ThenBy(x => x.NoExemplaire),
+                "nom" => requete.OrderBy(x => x.NomDetenteur).ThenBy(x => x.NoExemplaire),
                 "nom-titre" => requete.OrderBy(x => x.NomDetenteur).ThenBy(x => x.Titre),
-                _           => requete.OrderBy(x => x.Titre).ThenBy(x => x.NoExemplaire)
+                _ => requete.OrderBy(x => x.Titre).ThenBy(x => x.NoExemplaire)
             };
             if (tri != "nom" && tri != "nom-titre") tri = "titre";
 
@@ -100,6 +100,69 @@ namespace ProjetFinalWeb.Controllers
                 Total = total,
                 Tri = tri,
                 Recherche = recherche
+            });
+        }
+
+        // DVDs en main de l'utilisateur connecté (membre 3)
+        [HttpGet]
+        public async Task<IActionResult> EnMain(string tri = "titre", int page = 1)
+        {
+            int noUtilisateur = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            int taillePage = await ObtenirTaillePageAsync(noUtilisateur);
+
+            var exemplaires =
+                from e in _db.Exemplaires
+                join f in _db.Films on e.NoExemplaire / FacteurExemplaire equals f.NoFilm
+                select new
+                {
+                    e.NoExemplaire,
+                    f.Titre,
+                    f.ImagePochette,
+                    NoDetenteur = e.Emprunts
+                        .OrderByDescending(x => x.DateEmprunt)
+                        .Select(x => (int?)x.NoUtilisateur)
+                        .FirstOrDefault() ?? e.NoUtilisateurProprietaire
+                };
+
+            var requete = exemplaires
+                .Where(x => x.NoDetenteur == noUtilisateur)
+                .OrderBy(x => x.Titre)
+                .ThenBy(x => x.NoExemplaire);
+
+            tri = "titre";
+
+            int total = await requete.CountAsync();
+            int nbPages = Math.Max(1, (int)Math.Ceiling(total / (double)taillePage));
+            page = Math.Clamp(page, 1, nbPages);
+
+            string nomConnecte = User.Identity?.Name ?? "";
+
+            var pageBrute = await requete
+                .Skip((page - 1) * taillePage)
+                .Take(taillePage)
+                .Select(x => new { x.NoExemplaire, x.Titre, x.ImagePochette })
+                .ToListAsync();
+
+            var films = pageBrute.Select(x => new FilmListeItem
+            {
+                NoExemplaire = x.NoExemplaire,
+                Titre = x.Titre,
+                ImagePochette = x.ImagePochette,
+                NomEmprunteur = nomConnecte,
+                EstEnMain = true
+            }).ToList();
+
+            for (int i = 0; i < films.Count; i++)
+                films[i].Numero = (page - 1) * taillePage + i + 1;
+
+            return View("MesFilms", new FilmsListeViewModel
+            {
+                Films = films,
+                Page = page,
+                NbPages = nbPages,
+                TaillePage = taillePage,
+                Total = total,
+                Tri = tri
             });
         }
 
@@ -248,8 +311,6 @@ namespace ProjetFinalWeb.Controllers
             return View(films);
         }
         public IActionResult Modifier(int id) => View("AVenir");
-        public IActionResult Supprimer(int id) => View("AVenir");
-        public IActionResult Appropriation(int id) => View("AVenir");
         public IActionResult Courriel(int id) => View("AVenir");
     }
 }

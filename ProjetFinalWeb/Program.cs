@@ -181,6 +181,24 @@ using (var scope = app.Services.CreateScope())
 }
 
 
+// preferences par defaut (courriels actifs + 12 DVDs par page)
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<FilmsDbContext>();
+
+    var ids = await db.Utilisateurs
+        .Where(u => u.TypeUtilisateur != "A")
+        .Select(u => u.Id)
+        .ToListAsync();
+
+    foreach (int id in ids)
+    {
+        await ProjetFinalWeb.Controllers.PersonnalisationController
+            .InitialiserParDefautAsync(db, id);
+    }
+}
+
 // config de l'app
 
 if (!app.Environment.IsDevelopment())

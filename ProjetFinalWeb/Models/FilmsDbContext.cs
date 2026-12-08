@@ -177,8 +177,6 @@ namespace ProjetFinalWeb.Models
                 entity.Property(f => f.NoProducteur)
                     .HasColumnName("Producteur");
 
-                entity.Property(f => f.NoRealisateur)
-                    .HasColumnName("Realisateur");
 
                 entity.Property(f => f.NoUtilisateurMAJ)
                     .HasColumnName("UtilisateurMAJ");

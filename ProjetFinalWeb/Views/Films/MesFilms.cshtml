@@ -1,0 +1,74 @@
+﻿@model ProjetFinalWeb.ViewModels.FilmsListeViewModel
+
+@{
+    ViewData["Title"] = "Mes DVDs en main";
+}
+
+<h2>Mes DVDs en main</h2>
+
+<p class="text-muted">
+    @Model.Total DVD(s) — page @Model.Page de @Model.NbPages
+    (@Model.TaillePage par page, tri par titre français)
+</p>
+
+@if (!Model.Films.Any())
+{
+    <div class="alert alert-info">
+        Vous n'avez aucun DVD en main pour le moment.
+    </div>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+
+        @foreach (var f in Model.Films)
+        {
+            <div class="col">
+                <div class="card h-100 border-primary">
+                    <img src="@Url.Content(string.IsNullOrEmpty(f.ImagePochette) ? "~/images/pochette-defaut.svg" : "~/images/" + f.ImagePochette)"
+                         class="card-img-top pochette"
+                         alt="Pochette de @f.Titre"
+                         onerror="this.onerror=null;this.src='/images/pochette-defaut.svg';" />
+
+                    <div class="card-body">
+                        <h6 class="card-title">@f.Numero. @f.Titre</h6>
+                        <p class="card-text small text-muted mb-0">
+                            En main : <strong>@f.NomEmprunteur</strong>
+                            <span class="badge bg-primary">Moi</span>
+                        </p>
+                    </div>
+
+                    <div class="card-footer d-flex flex-wrap gap-1">
+                        <a asp-action="Details" asp-route-id="@f.NoExemplaire"
+                           class="btn btn-sm btn-outline-secondary">Détails</a>
+                        <a asp-action="Edit" asp-controller="GestionFilms" asp-route-id="@f.NoExemplaire"
+                           class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <a asp-action="Supprimer" asp-route-id="@f.NoExemplaire"
+                           class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    @if (Model.NbPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(Model.Page == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="EnMain" asp-route-page="@(Model.Page - 1)">Précédent</a>
+                </li>
+                @for (int p = 1; p <= Model.NbPages; p++)
+                {
+                    <li class="page-item @(p == Model.Page ? "active" : "")">
+                        <a class="page-link" asp-action="EnMain" asp-route-page="@p">@p</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Page == Model.NbPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="EnMain" asp-route-page="@(Model.Page + 1)">Suivant</a>
+                </li>
+            </ul>
+        </nav>
+    }
+}
