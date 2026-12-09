@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using ProjetFinalWeb.Models;
+using ProjetFinalWeb.Services;
 using ProjetFinalWeb.ViewModels;
 
 namespace ProjetFinalWeb.Controllers
@@ -14,10 +16,12 @@ namespace ProjetFinalWeb.Controllers
     {
         private const int FacteurExemplaire = 100;
         private readonly FilmsDbContext _db;
+        private readonly NotificationCourrielService _notifications;
 
-        public GestionFilmsController(FilmsDbContext db)
+        public GestionFilmsController(FilmsDbContext db, NotificationCourrielService notifications)
         {
             _db = db;
+            _notifications = notifications;
         }
 
         [HttpGet]
@@ -101,8 +105,21 @@ namespace ProjetFinalWeb.Controllers
                 await _db.SaveChangesAsync();
                 await transaction.CommitAsync();
 
+                string nomAjout = await _db.Utilisateurs
+                    .Where(u => u.Id == utilisateurId)
+                    .Select(u => u.UserName)
+                    .FirstOrDefaultAsync() ?? "";
+
+                var notification = await _notifications.NotifierParPreferenceAsync(
+                    operation: "Ajout",
+                    noPreference: PersonnalisationController.PrefCourrielAjout,
+                    sujet: $"Nouveau DVD : {film.Titre}",
+                    corps: $"Le DVD « {film.Titre} » (no {nouveauNoExemplaire}) a été ajouté à la collection " +
+                           $"par {nomAjout} le {DateTime.Now:yyyy-MM-dd à HH:mm}.");
+
+                TempData["Notification"] = JsonSerializer.Serialize(notification);
                 TempData["Succes"] = "Le DVD a été ajouté.";
-                return RedirectToAction("Details", "Films", new { id = nouveauNoExemplaire });
+                return RedirectToAction("Notification", "OperationsFilms");
             }
             catch (DbUpdateException)
             {

@@ -29,5 +29,8 @@ namespace ProjetFinalWeb.ViewModels
         public string Sujet { get; set; } = "";
         public string Corps { get; set; } = "";
         public List<string> Destinataires { get; set; } = new();
+        public int NbEnvoyes { get; set; }
+        public int NbEchecs { get; set; }
+        public List<string> ErreursEnvoi { get; set; } = new();
     }
 }

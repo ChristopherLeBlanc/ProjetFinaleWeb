@@ -1,0 +1,38 @@
+@model ProjetFinalWeb.ViewModels.CourrielDvdViewModel
+
+@{
+    ViewData["Title"] = "Courriel au détenteur";
+}
+
+<h2>Envoyer un courriel</h2>
+
+<p class="text-muted">
+    DVD : <strong>@Model.TitreDvd</strong> (no @Model.NoExemplaire)<br />
+    Destinataire : <strong>@Model.NomDestinataire</strong> — @Model.CourrielDestinataire
+</p>
+
+<form asp-action="Courriel" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="NoExemplaire" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Sujet" class="form-label"></label>
+        <input asp-for="Sujet" class="form-control" maxlength="100" />
+        <span asp-validation-for="Sujet" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Corps" class="form-label"></label>
+        <textarea asp-for="Corps" class="form-control" rows="6" maxlength="2000"></textarea>
+        <span asp-validation-for="Corps" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Envoyer le courriel</button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
