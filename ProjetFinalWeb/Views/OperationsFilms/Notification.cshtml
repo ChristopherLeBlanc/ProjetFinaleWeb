@@ -1,10 +1,12 @@
 ﻿@model ProjetFinalWeb.ViewModels.NotificationViewModel
+@inject IHostEnvironment HostEnvironment
 
 @{
     ViewData["Title"] = Model.Operation + " effectuée";
 }
 
 <h2>@Model.Operation effectuée</h2>
+
 
 <partial name="_Messages" />
 
@@ -30,6 +32,35 @@
 
         <dt class="col-sm-3">Message</dt>
         <dd class="col-sm-9">@Model.Corps</dd>
+
+        <dt class="col-sm-3">Envoi SMTP</dt>
+        <dd class="col-sm-9">
+            @if (!Model.Destinataires.Any())
+            {
+                <span class="text-muted">Aucun envoi (aucun destinataire).</span>
+            }
+            else if (Model.NbEnvoyes > 0 && Model.NbEchecs == 0)
+            {
+                <span class="text-success">@Model.NbEnvoyes courriel(s) envoyé(s) avec succès.</span>
+            }
+            else if (Model.NbEnvoyes > 0)
+            {
+                <span class="text-warning">@Model.NbEnvoyes envoyé(s), @Model.NbEchecs en échec.</span>
+            }
+            else
+            {
+                <span class="text-danger">Échec de l'envoi (@Model.NbEchecs tentative(s)).</span>
+            }
+            @if (Model.ErreursEnvoi.Any())
+            {
+                <ul class="small text-danger mb-0 mt-1">
+                    @foreach (var err in Model.ErreursEnvoi)
+                    {
+                        <li>@err</li>
+                    }
+                </ul>
+            }
+        </dd>
     </dl>
 </div>
 

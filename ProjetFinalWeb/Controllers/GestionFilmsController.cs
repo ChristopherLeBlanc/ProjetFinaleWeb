@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 using ProjetFinalWeb.Models;
+using ProjetFinalWeb.Services;
 using ProjetFinalWeb.ViewModels;
 
 namespace ProjetFinalWeb.Controllers
@@ -14,12 +16,18 @@ namespace ProjetFinalWeb.Controllers
     {
         private const int FacteurExemplaire = 100;
         private readonly FilmsDbContext _db;
-        private readonly ILogger<GestionFilmsController> _journal;
+private readonly NotificationCourrielService _notifications;
+private readonly ILogger<GestionFilmsController> _journal;
 
-        public GestionFilmsController(FilmsDbContext db, ILogger<GestionFilmsController> journal)
-        {
-            _db = db;
-            _journal = journal;
+public GestionFilmsController(
+    FilmsDbContext db,
+    NotificationCourrielService notifications,
+    ILogger<GestionFilmsController> journal)
+{
+    _db = db;
+    _notifications = notifications;
+    _journal = journal;
+}
         }
 
         private bool EstAdmin => User.IsInRole("Administrateur");
@@ -101,8 +109,21 @@ namespace ProjetFinalWeb.Controllers
                 await _db.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                TempData["Succes"] = "Le DVD a été ajouté avec succès.";
-                return RedirectToAction("Details", "Films", new { id = noExemplaire });
+string nomAjout = await _db.Utilisateurs
+    .Where(u => u.Id == acteurId)
+    .Select(u => u.UserName)
+    .FirstOrDefaultAsync() ?? "";
+
+var notification = await _notifications.NotifierParPreferenceAsync(
+    operation: "Ajout",
+    noPreference: PersonnalisationController.PrefCourrielAjout,
+    sujet: $"Nouveau DVD : {film.Titre}",
+    corps: $"Le DVD « {film.Titre} » (no {noExemplaire}) a été ajouté à la collection " +
+           $"par {nomAjout} le {DateTime.Now:yyyy-MM-dd à HH:mm}.");
+
+TempData["Notification"] = JsonSerializer.Serialize(notification);
+TempData["Succes"] = "Le DVD a été ajouté.";
+return RedirectToAction("Notification", "OperationsFilms");
             }
             catch (DbUpdateException exception)
             {

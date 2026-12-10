@@ -1,0 +1,55 @@
+@model ProjetFinalWeb.ViewModels.EnvoyerMessageViewModel
+
+@{
+    ViewData["Title"] = "Envoyer un courriel";
+}
+
+<h2>Envoyer un courriel</h2>
+
+<form asp-action="EnvoyerMessage" method="post">
+    @Html.AntiForgeryToken()
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <span class="form-label d-block">Destinataires</span>
+        @if (!Model.UtilisateursDisponibles.Any())
+        {
+            <p class="text-muted">Aucun utilisateur disponible.</p>
+        }
+        else
+        {
+            <div class="border rounded p-3">
+                @foreach (var u in Model.UtilisateursDisponibles)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox"
+                               name="DestinatairesIds" value="@u.Value" id="dest_@u.Value"
+                               checked="@(Model.DestinatairesIds?.Contains(int.Parse(u.Value)) == true)" />
+                        <label class="form-check-label" for="dest_@u.Value">@u.Text</label>
+                    </div>
+                }
+            </div>
+        }
+        <span asp-validation-for="DestinatairesIds" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Sujet" class="form-label"></label>
+        <input asp-for="Sujet" class="form-control" maxlength="100" />
+        <span asp-validation-for="Sujet" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Corps" class="form-label"></label>
+        <textarea asp-for="Corps" class="form-control" rows="8" maxlength="2000"></textarea>
+        <span asp-validation-for="Corps" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Envoyer</button>
+    <a asp-action="Index" class="btn btn-outline-secondary ms-2">Annuler</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProjetFinalWeb.Models;
+using ProjetFinalWeb.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -52,6 +53,13 @@ builder.Services.AddAuthorization(options =>
         .Build();
 });
 
+
+// courriels (MailKit)
+
+builder.Services.Configure<SmtpOptions>(
+    builder.Configuration.GetSection(SmtpOptions.Section));
+builder.Services.AddTransient<ICourrielService, CourrielService>();
+builder.Services.AddTransient<NotificationCourrielService>();
 
 //MVC
 
