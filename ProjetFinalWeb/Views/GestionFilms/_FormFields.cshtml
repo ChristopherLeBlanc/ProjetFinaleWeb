@@ -1,114 +1,116 @@
 @model ProjetFinalWeb.ViewModels.FilmFormViewModel
 
-<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
 <div class="row g-3">
+    @if (User.IsInRole("SuperUtilisateur"))
+    {
+        <div class="col-12">
+            <label asp-for="NoUtilisateurCible" class="form-label fw-bold"></label>
+            <select asp-for="NoUtilisateurCible" asp-items="Model.UtilisateursCibles" class="form-select" required>
+                <option value="">-- Sélectionner un utilisateur (obligatoire pour le superutilisateur) --</option>
+            </select>
+            <span asp-validation-for="NoUtilisateurCible" class="text-danger"></span>
+            <div class="form-text">À la modification, choisissez le détenteur actuel. L'auteur réel de la mise à jour reste votre compte.</div>
+        </div>
+    }
 
     <div class="col-md-6">
         <label asp-for="Titre" class="form-label"></label>
-        <input asp-for="Titre" class="form-control"
-               placeholder="Ex. : Le Parrain (obligatoire)"
-               title="Titre français du DVD (obligatoire, maximum 50 caractères)" />
+        <input asp-for="Titre" class="form-control" placeholder="Ex. : Le Parrain" />
         <span asp-validation-for="Titre" class="text-danger"></span>
     </div>
-
     <div class="col-md-6">
         <label asp-for="TitreOriginal" class="form-label"></label>
-        <input asp-for="TitreOriginal" class="form-control"
-               placeholder="Ex. : The Godfather"
-               title="Titre dans la langue d'origine du film" />
+        <input asp-for="TitreOriginal" class="form-control" placeholder="Ex. : The Godfather" />
         <span asp-validation-for="TitreOriginal" class="text-danger"></span>
     </div>
 
     <div class="col-md-4">
         <label asp-for="AnneeSortie" class="form-label"></label>
-        <input asp-for="AnneeSortie" type="number" class="form-control"
-               placeholder="Ex. : 1972"
-               title="Année de sortie, 4 chiffres" />
+        <input asp-for="AnneeSortie" type="number" class="form-control" placeholder="Ex. : 1972" />
         <span asp-validation-for="AnneeSortie" class="text-danger"></span>
     </div>
-
     <div class="col-md-4">
         <label asp-for="Categorie" class="form-label"></label>
-        <select asp-for="Categorie" asp-items="Model.Categories" class="form-select"
-                title="Choisissez la catégorie du film">
-            <option value="">-- Non précisée --</option>
-        </select>
+        <select asp-for="Categorie" asp-items="Model.Categories" class="form-select"><option value="">-- Non précisée --</option></select>
+        <span asp-validation-for="Categorie" class="text-danger"></span>
     </div>
-
     <div class="col-md-4">
         <label asp-for="Format" class="form-label"></label>
-        <select asp-for="Format" asp-items="Model.Formats" class="form-select"
-                title="Normal, Panoramique ou Blu-Ray">
-            <option value="">-- Non précisé --</option>
-        </select>
+        <select asp-for="Format" asp-items="Model.Formats" class="form-select"><option value="">-- Non précisé --</option></select>
+        <span asp-validation-for="Format" class="text-danger"></span>
     </div>
-
     <div class="col-md-6">
         <label asp-for="NoProducteur" class="form-label"></label>
-        <select asp-for="NoProducteur" asp-items="Model.Producteurs" class="form-select"
-                title="Choisissez le producteur">
-            <option value="">-- Non précisé --</option>
-        </select>
+        <select asp-for="NoProducteur" asp-items="Model.Producteurs" class="form-select"><option value="">-- Non précisé --</option></select>
+        <span asp-validation-for="NoProducteur" class="text-danger"></span>
     </div>
-
     <div class="col-md-6">
         <label asp-for="NoRealisateur" class="form-label"></label>
-        <select asp-for="NoRealisateur" asp-items="Model.Realisateurs" class="form-select"
-                title="Choisissez le réalisateur">
-            <option value="">-- Non précisé --</option>
-        </select>
+        <select asp-for="NoRealisateur" asp-items="Model.Realisateurs" class="form-select"><option value="">-- Non précisé --</option></select>
+        <span asp-validation-for="NoRealisateur" class="text-danger"></span>
     </div>
 
     <div class="col-md-3">
         <label asp-for="DureeMinutes" class="form-label"></label>
-        <input asp-for="DureeMinutes" type="number" class="form-control"
-               placeholder="Ex. : 175"
-               title="Durée en minutes (1 à 9999)" />
+        <input asp-for="DureeMinutes" type="number" class="form-control" placeholder="Ex. : 175" />
         <span asp-validation-for="DureeMinutes" class="text-danger"></span>
     </div>
-
     <div class="col-md-3">
         <label asp-for="NbDisques" class="form-label"></label>
-        <input asp-for="NbDisques" type="number" class="form-control"
-               placeholder="Ex. : 1"
-               title="Nombre de disques (1 à 99)" />
+        <input asp-for="NbDisques" type="number" class="form-control" placeholder="Ex. : 1" />
         <span asp-validation-for="NbDisques" class="text-danger"></span>
     </div>
-
     <div class="col-md-3">
         <label asp-for="FilmOriginal" class="form-label"></label>
-        <select asp-for="FilmOriginal" class="form-select"
-                title="Est-ce un DVD original (et non une copie) ?">
-            <option value="">-- Non précisé --</option>
-            <option value="true">Oui</option>
-            <option value="false">Non</option>
+        <select asp-for="FilmOriginal" class="form-select">
+            <option value="">-- Non précisé --</option><option value="true">Oui</option><option value="false">Non</option>
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="VersionEtendue" class="form-label"></label>
+        <select asp-for="VersionEtendue" class="form-select">
+            <option value="">-- Non précisé --</option><option value="true">Oui</option><option value="false">Non</option>
         </select>
     </div>
 
-    <div class="col-md-3">
-        <label asp-for="VersionEtendue" class="form-label"></label>
-        <select asp-for="VersionEtendue" class="form-select"
-                title="Est-ce une version étendue ?">
-            <option value="">-- Non précisé --</option>
-            <option value="true">Oui</option>
-            <option value="false">Non</option>
-        </select>
+    <div class="col-md-6">
+        <label asp-for="ActeurIds" class="form-label"></label>
+        <select asp-for="ActeurIds" asp-items="Model.Acteurs" class="form-select" size="5" multiple></select>
+        <span asp-validation-for="ActeurIds" class="text-danger"></span>
+        <div class="form-text">Ctrl + clic pour choisir plusieurs acteurs. Facultatif.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LangueIds" class="form-label"></label>
+        <select asp-for="LangueIds" asp-items="Model.Langues" class="form-select" size="5" multiple></select>
+        <span asp-validation-for="LangueIds" class="text-danger"></span>
+        <div class="form-text">Langues audio du film. Facultatif.</div>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="SousTitreIds" class="form-label"></label>
+        <select asp-for="SousTitreIds" asp-items="Model.SousTitres" class="form-select" size="4" multiple></select>
+        <span asp-validation-for="SousTitreIds" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="SupplementIds" class="form-label"></label>
+        <select asp-for="SupplementIds" asp-items="Model.Supplements" class="form-select" size="4" multiple></select>
+        <span asp-validation-for="SupplementIds" class="text-danger"></span>
     </div>
 
     <div class="col-12">
         <label asp-for="ImagePochette" class="form-label"></label>
-        <input asp-for="ImagePochette" class="form-control"
-               placeholder="Ex. : 171001.jpg (nom du fichier dans wwwroot/images)"
-               title="Nom du fichier image de la pochette, maximum 50 caractères" />
+        <input asp-for="ImagePochette" class="form-control" placeholder="Ex. : 171001.jpg" />
         <span asp-validation-for="ImagePochette" class="text-danger"></span>
+        <div class="form-text">Indiquez le nom d'une image déjà présente dans wwwroot/images (pas un téléversement).</div>
     </div>
-
+    <div class="col-12">
+        <label asp-for="Xtra" class="form-label"></label>
+        <input asp-for="Xtra" type="url" class="form-control" placeholder="https://exemple.com/fiche-film" />
+        <span asp-validation-for="Xtra" class="text-danger"></span>
+    </div>
     <div class="col-12">
         <label asp-for="Resume" class="form-label"></label>
-        <textarea asp-for="Resume" rows="4" class="form-control"
-                  placeholder="Résumé du film (maximum 500 caractères)"
-                  title="Résumé du film"></textarea>
+        <textarea asp-for="Resume" rows="4" class="form-control" placeholder="Résumé du film (500 caractères maximum)"></textarea>
         <span asp-validation-for="Resume" class="text-danger"></span>
     </div>
-
 </div>
