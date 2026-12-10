@@ -70,7 +70,7 @@ using (var scope = app.Services.CreateScope())
 
     if (admin == null)
     {
-        var nouvelAdmin = new Utilisateur
+        var nouvelAdmin = new Utilisateur   
         {
             UserName = "admin",
             Email = "admin@gmail.com",
