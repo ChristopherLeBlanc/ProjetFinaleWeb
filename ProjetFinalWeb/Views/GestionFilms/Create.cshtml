@@ -2,14 +2,19 @@
 @{
     ViewData["Title"] = "Ajouter un DVD";
 }
+
 <h2>Ajouter un DVD</h2>
-<p class="text-muted">Le nouveau film et un premier exemplaire à votre nom seront créés ensemble.</p>
+<p class="text-muted">Le film et son premier exemplaire sont enregistrés ensemble. Le titre français est obligatoire.</p>
+@if (User.IsInRole("SuperUtilisateur"))
+{
+    <div class="alert alert-info">En tant que superutilisateur, choisissez la personne pour laquelle vous ajoutez le DVD.</div>
+}
 <form asp-controller="GestionFilms" asp-action="Create" method="post">
     @Html.AntiForgeryToken()
     <partial name="_FormFields" model="Model" />
-    <div class="d-flex gap-2 mt-3">
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
-        <a asp-controller="Films" asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Enregistrer le DVD</button>
+        <a asp-controller="Films" asp-action="Index" class="btn btn-outline-secondary">Annuler et revenir à la liste</a>
     </div>
 </form>
 @section Scripts {

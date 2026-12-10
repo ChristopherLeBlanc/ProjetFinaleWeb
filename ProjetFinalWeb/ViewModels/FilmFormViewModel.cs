@@ -6,7 +6,6 @@ namespace ProjetFinalWeb.ViewModels
 {
     public class FilmFormViewModel
     {
-        // Le formulaire Modifier reçoit un NoExemplaire, pas un NoFilm.
         public int NoExemplaire { get; set; }
 
         [Required(ErrorMessage = "Le titre français est obligatoire.")]
@@ -18,7 +17,7 @@ namespace ProjetFinalWeb.ViewModels
         [Display(Name = "Titre original")]
         public string? TitreOriginal { get; set; }
 
-        [Range(1000, 9999, ErrorMessage = "Entrez une année valide (4 chiffres).")]
+        [Range(1000, 9999, ErrorMessage = "L'année doit comporter quatre chiffres.")]
         [Display(Name = "Année de sortie")]
         public int? AnneeSortie { get; set; }
 
@@ -47,22 +46,43 @@ namespace ProjetFinalWeb.ViewModels
         public string? Resume { get; set; }
 
         [StringLength(50)]
-        [Display(Name = "Chemin de la pochette")]
+        [Display(Name = "Pochette (nom du fichier)")]
         public string? ImagePochette { get; set; }
 
-        [Display(Name = "Film original ?")]
+        [Display(Name = "DVD original ?")]
         public bool? FilmOriginal { get; set; }
 
         [Display(Name = "Version étendue ?")]
         public bool? VersionEtendue { get; set; }
 
+        [StringLength(255)]
+        [Url(ErrorMessage = "Entrez une URL valide commençant par http:// ou https://.")]
+        [Display(Name = "Lien vers la fiche du film")]
+        public string? Xtra { get; set; }
+
+        [Display(Name = "Opération effectuée pour")]
+        public int? NoUtilisateurCible { get; set; }
+
         [ValidateNever]
-        public List<SelectListItem> Categories { get; set; } = new();
-        [ValidateNever]
-        public List<SelectListItem> Formats { get; set; } = new();
-        [ValidateNever]
-        public List<SelectListItem> Producteurs { get; set; } = new();
-        [ValidateNever]
-        public List<SelectListItem> Realisateurs { get; set; } = new();
+        public string NomDetenteurActuel { get; set; } = "";
+
+        [Display(Name = "Acteurs principaux")]
+        public List<int> ActeurIds { get; set; } = new();
+        [Display(Name = "Langues")]
+        public List<int> LangueIds { get; set; } = new();
+        [Display(Name = "Sous-titres")]
+        public List<int> SousTitreIds { get; set; } = new();
+        [Display(Name = "Suppléments")]
+        public List<int> SupplementIds { get; set; } = new();
+
+        [ValidateNever] public List<SelectListItem> Categories { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> Formats { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> Producteurs { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> Realisateurs { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> Acteurs { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> Langues { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> SousTitres { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> Supplements { get; set; } = new();
+        [ValidateNever] public List<SelectListItem> UtilisateursCibles { get; set; } = new();
     }
 }

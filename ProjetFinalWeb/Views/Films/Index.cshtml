@@ -149,7 +149,7 @@ else
                                 Courriel
                             </a>
 
-                            @if (User.IsInRole("Administrateur"))
+                            @if (User.IsInRole("Administrateur") || User.IsInRole("SuperUtilisateur"))
                             {
                                 <!-- L'admin peut modifier et supprimer, mais pas s'approprier -->
                                 <a asp-action="Edit"
@@ -167,7 +167,7 @@ else
                                     Supprimer
                                 </a>
                             }
-                            else
+                            @if (!User.IsInRole("Administrateur"))
                             {
                                 <a asp-controller="OperationsFilms" asp-action="Appropriation"
                                    asp-route-id="@f.NoExemplaire"

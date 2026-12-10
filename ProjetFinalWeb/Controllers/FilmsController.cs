@@ -310,7 +310,7 @@ namespace ProjetFinalWeb.Controllers
 
             return View(films);
         }
-        public IActionResult Modifier(int id) => View("AVenir");
+        public IActionResult Modifier(int id) => RedirectToAction("Edit", "GestionFilms", new { id });
         public IActionResult Courriel(int id) => View("AVenir");
     }
 }
