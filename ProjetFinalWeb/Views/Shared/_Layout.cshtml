@@ -1,4 +1,4 @@
-﻿@using System.Security.Claims
+@using System.Security.Claims
 @using Microsoft.EntityFrameworkCore
 @inject ProjetFinalWeb.Models.FilmsDbContext Db
 @{
@@ -99,7 +99,7 @@
                             {
                                 <!-- Ajout d'un DVD (pas pour l'admin) -->
                                 <li class="nav-item">
-                                    <a class="nav-link @(actionCourante == "Ajouter" ? "active" : "")"
+                                    <a class="nav-link @(controleurCourant == "GestionFilms" && actionCourante == "Create" ? "active" : "")"
                                        asp-controller="GestionFilms" asp-action="Create"
                                        title="Ajouter un nouveau DVD">
                                         Ajouter un DVD

@@ -315,161 +315,17 @@ namespace ProjetFinalWeb.Controllers
 
             return View(films);
         }
-        public IActionResult Modifier(int id) => View("AVenir");
+private readonly NotificationCourrielService _notifications;
+private readonly ILogger<GestionFilmsController> _journal;
 
-        [HttpGet]
-        public async Task<IActionResult> Courriel(int id)
-        {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int utilisateurId))
-                return Challenge();
-
-            var infos = await InfosDestinataireDvdAsync(id, utilisateurId);
-            if (infos == null)
-                return NotFound();
-
-            if (infos.EstEnMain)
-                return Forbid();
-
-            return View(new CourrielDvdViewModel
-            {
-                NoExemplaire = id,
-                TitreDvd = infos.Titre,
-                NomDestinataire = infos.NomDetenteur,
-                CourrielDestinataire = infos.EmailDetenteur,
-                Sujet = $"Message concernant le DVD « {infos.Titre} »"
-            });
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Courriel(CourrielDvdViewModel modele)
-        {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int utilisateurId))
-                return Challenge();
-
-            var infos = await InfosDestinataireDvdAsync(modele.NoExemplaire, utilisateurId);
-            if (infos == null)
-                return NotFound();
-
-            if (infos.EstEnMain)
-                return Forbid();
-
-            modele.TitreDvd = infos.Titre;
-            modele.NomDestinataire = infos.NomDetenteur;
-            modele.CourrielDestinataire = infos.EmailDetenteur;
-
-            if (!ModelState.IsValid)
-                return View(modele);
-
-            var notification = await _notifications.EnvoyerNotificationAsync(
-                operation: "Courriel à un détenteur",
-                sujet: modele.Sujet.Trim(),
-                corps: modele.Corps.Trim(),
-                destinataires: new List<string> { infos.EmailDetenteur });
-
-            TempData["Notification"] = JsonSerializer.Serialize(notification);
-            if (notification.NbEnvoyes > 0)
-                TempData["Succes"] = $"Courriel envoyé à {infos.NomDetenteur}.";
-            else if (notification.Destinataires.Count == 0)
-                TempData["Erreur"] = "Ce destinataire n'a pas d'adresse courriel.";
-            else
-                TempData["Erreur"] = "L'envoi du courriel a échoué.";
-
-            return RedirectToAction("Notification", "OperationsFilms");
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> EnvoyerMessage()
-        {
-            int? exclu = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int uid) ? uid : null;
-            var modele = new EnvoyerMessageViewModel
-            {
-                UtilisateursDisponibles = await ListeUtilisateursCourrielAsync(exclu)
-            };
-            return View(modele);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> EnvoyerMessage(EnvoyerMessageViewModel modele)
-        {
-            int? exclu = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int uid) ? uid : null;
-            modele.UtilisateursDisponibles = await ListeUtilisateursCourrielAsync(exclu);
-
-            if (modele.DestinatairesIds == null || modele.DestinatairesIds.Count == 0)
-                ModelState.AddModelError(nameof(modele.DestinatairesIds),
-                    "Choisissez au moins un destinataire.");
-
-            if (!ModelState.IsValid)
-                return View(modele);
-
-            var ids = modele.DestinatairesIds ?? new List<int>();
-            var courriels = await _db.Utilisateurs.AsNoTracking()
-                .Where(u => ids.Contains(u.Id) && u.Email != null && u.Email != "")
-                .Select(u => u.Email!)
-                .Distinct()
-                .ToListAsync();
-
-            var notification = await _notifications.EnvoyerNotificationAsync(
-                operation: "Message aux utilisateurs",
-                sujet: modele.Sujet.Trim(),
-                corps: modele.Corps.Trim(),
-                destinataires: courriels);
-
-            TempData["Notification"] = JsonSerializer.Serialize(notification);
-            if (notification.NbEnvoyes > 0)
-                TempData["Succes"] = $"{notification.NbEnvoyes} courriel(s) envoyé(s).";
-            if (notification.NbEchecs > 0)
-                TempData["Erreur"] = $"{notification.NbEchecs} envoi(s) en échec.";
-
-            return RedirectToAction("Notification", "OperationsFilms");
-        }
-
-        private async Task<List<SelectListItem>> ListeUtilisateursCourrielAsync(int? exclureId)
-        {
-            var requete = _db.Utilisateurs.AsNoTracking()
-                .Where(u => u.TypeUtilisateur != "A" && u.Email != null && u.Email != "");
-
-            if (exclureId.HasValue)
-                requete = requete.Where(u => u.Id != exclureId.Value);
-
-            return await requete
-                .OrderBy(u => u.UserName)
-                .Select(u => new SelectListItem($"{u.UserName} ({u.Email})", u.Id.ToString()))
-                .ToListAsync();
-        }
-
-        private sealed record InfosCourrielDvd(string Titre, string NomDetenteur, string EmailDetenteur, bool EstEnMain);
-
-        private async Task<InfosCourrielDvd?> InfosDestinataireDvdAsync(int noExemplaire, int utilisateurConnecte)
-        {
-            var exemplaire = await _db.Exemplaires.AsNoTracking()
-                .FirstOrDefaultAsync(e => e.NoExemplaire == noExemplaire);
-            if (exemplaire == null)
-                return null;
-
-            int noFilm = noExemplaire / FacteurExemplaire;
-            var film = await _db.Films.AsNoTracking()
-                .FirstOrDefaultAsync(f => f.NoFilm == noFilm);
-            if (film == null)
-                return null;
-
-            int detenteur = await _db.EmpruntsFilms.AsNoTracking()
-                .Where(e => e.NoExemplaire == noExemplaire)
-                .OrderByDescending(e => e.DateEmprunt)
-                .Select(e => (int?)e.NoUtilisateur)
-                .FirstOrDefaultAsync() ?? exemplaire.NoUtilisateurProprietaire;
-
-            var utilisateur = await _db.Utilisateurs.AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Id == detenteur);
-            if (utilisateur == null || string.IsNullOrWhiteSpace(utilisateur.Email))
-                return null;
-
-            return new InfosCourrielDvd(
-                film.Titre,
-                utilisateur.UserName ?? "",
-                utilisateur.Email,
-                detenteur == utilisateurConnecte);
-        }
+public GestionFilmsController(
+    FilmsDbContext db,
+    NotificationCourrielService notifications,
+    ILogger<GestionFilmsController> journal)
+{
+    _db = db;
+    _notifications = notifications;
+    _journal = journal;
+} 
     }
 }

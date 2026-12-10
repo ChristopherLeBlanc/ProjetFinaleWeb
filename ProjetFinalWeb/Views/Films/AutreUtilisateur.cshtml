@@ -1,4 +1,4 @@
-﻿@model List<ProjetFinalWeb.ViewModels.FilmListeItem>
+@model List<ProjetFinalWeb.ViewModels.FilmListeItem>
 
 @{
     int idChoisi = (int)ViewBag.NoUtilisateurChoisi;
@@ -108,7 +108,7 @@ else
 
                             @if (estAdmin || estSuper)
                             {
-                                <a asp-action="Modifier" asp-route-id="@f.NoExemplaire"
+                                <a asp-controller="GestionFilms" asp-action="Edit" asp-route-id="@f.NoExemplaire"
                                    class="btn btn-sm btn-outline-primary"
                                    title="Modifier ce DVD">Modifier</a>
 
