@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ProjetFinalWeb.Models;
+using ProjetFinalWeb.Services;
 using ProjetFinalWeb.ViewModels;
 
 namespace ProjetFinalWeb.Controllers
@@ -18,10 +19,12 @@ namespace ProjetFinalWeb.Controllers
         private const int PrefCourrielSuppression = 5;    
 
         private readonly FilmsDbContext _db;
+        private readonly NotificationCourrielService _notifications;
 
-        public OperationsFilmsController(FilmsDbContext db)
+        public OperationsFilmsController(FilmsDbContext db, NotificationCourrielService notifications)
         {
             _db = db;
+            _notifications = notifications;
         }
 
         private bool EstAdmin => User.IsInRole("Administrateur");
@@ -120,13 +123,14 @@ namespace ProjetFinalWeb.Controllers
                 ? $" pour le compte de {nomDetenteur}"
                 : "";
 
-            await PreparerNotificationAsync(
+            var notification = await _notifications.NotifierParPreferenceAsync(
                 operation: "Suppression",
                 noPreference: PrefCourrielSuppression,
                 sujet: $"DVD retiré : {titre}",
                 corps: $"Le DVD « {titre} » (no {id}) a été retiré de la collection par {nomCourant}{pourQui} " +
                        $"le {DateTime.Now:yyyy-MM-dd à HH:mm}.");
 
+            TempData["Notification"] = JsonSerializer.Serialize(notification);
             TempData["Succes"] = $"« {titre} » a été supprimé.";
             return RedirectToAction(nameof(Notification));
         }
@@ -251,12 +255,13 @@ namespace ProjetFinalWeb.Controllers
             string nomCourant = await NomUtilisateurAsync(utilisateurId);
             string parQui = nouveauDetenteur != utilisateurId ? $" (opération faite par {nomCourant})" : "";
 
-            await PreparerNotificationAsync(
+            var notification = await _notifications.NotifierParPreferenceAsync(
                 operation: "Appropriation",
                 noPreference: PrefCourrielAppropriation,
                 sujet: $"DVD changé de main : {film.Titre}",
                 corps: $"Le DVD « {film.Titre} » (no {id}) est passé de {nomAncien} à {nomNouveau}{parQui} " +
                        $"le {DateTime.Now:yyyy-MM-dd à HH:mm}.");
+            TempData["Notification"] = JsonSerializer.Serialize(notification);
             TempData["Succes"] = $"« {film.Titre} » est maintenant en main de {nomNouveau}.";
             return RedirectToAction(nameof(Notification));
         }
@@ -310,28 +315,6 @@ namespace ProjetFinalWeb.Controllers
                     .ToListAsync())
                .Select(u => new SelectListItem(u.UserName, u.Id.ToString()))
                .ToList();
-
-        // UtilisateursPreferences
-        private async Task PreparerNotificationAsync(string operation, int noPreference, string sujet, string corps)
-        {
-            var destinataires = await (
-                    from up in _db.UtilisateursPreferences
-                    join u in _db.Utilisateurs on up.NoUtilisateur equals u.Id
-                    where up.NoPreference == noPreference && u.Email != null
-                    orderby u.Email
-                    select u.Email!)
-                .Distinct()
-                .ToListAsync();
-
-            var notification = new NotificationViewModel
-            { 
-                Operation = operation,
-                Sujet = sujet,
-                Corps = corps,
-                Destinataires = destinataires
-            };
-            TempData["Notification"] = JsonSerializer.Serialize(notification);
-        }
 
         // det
         private async Task<OperationFilmViewModel?> ConstruireModeleAsync(Exemplaire exemplaire, int detenteur)

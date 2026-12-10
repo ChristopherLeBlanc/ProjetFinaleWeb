@@ -1,7 +1,10 @@
 using System.Security.Claims;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using ProjetFinalWeb.Models;
+using ProjetFinalWeb.Services;
 using ProjetFinalWeb.ViewModels;
 
 namespace ProjetFinalWeb.Controllers
@@ -14,10 +17,12 @@ namespace ProjetFinalWeb.Controllers
         private const int FacteurExemplaire = 100;
 
         private readonly FilmsDbContext _db;
+        private readonly NotificationCourrielService _notifications;
 
-        public FilmsController(FilmsDbContext db)
+        public FilmsController(FilmsDbContext db, NotificationCourrielService notifications)
         {
             _db = db;
+            _notifications = notifications;
         }
 
 
@@ -310,7 +315,17 @@ namespace ProjetFinalWeb.Controllers
 
             return View(films);
         }
-        public IActionResult Modifier(int id) => RedirectToAction("Edit", "GestionFilms", new { id });
-        public IActionResult Courriel(int id) => View("AVenir");
+private readonly NotificationCourrielService _notifications;
+private readonly ILogger<GestionFilmsController> _journal;
+
+public GestionFilmsController(
+    FilmsDbContext db,
+    NotificationCourrielService notifications,
+    ILogger<GestionFilmsController> journal)
+{
+    _db = db;
+    _notifications = notifications;
+    _journal = journal;
+} 
     }
 }
