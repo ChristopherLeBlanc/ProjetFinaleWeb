@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjetFinalWeb.Models;
+using ProjetFinalWeb.Services;
 using ProjetFinalWeb.ViewModels;
 
 namespace ProjetFinalWeb.Controllers
@@ -13,11 +14,16 @@ namespace ProjetFinalWeb.Controllers
     {
         private readonly FilmsDbContext _db;
         private readonly UserManager<Utilisateur> _userManager;
+        private readonly NotificationCourrielService _notifications;
 
-        public AdminUtilisateursController(FilmsDbContext db, UserManager<Utilisateur> userManager)
+        public AdminUtilisateursController(
+            FilmsDbContext db,
+            UserManager<Utilisateur> userManager,
+            NotificationCourrielService notifications)
         {
             _db = db;
             _userManager = userManager;
+            _notifications = notifications;
         }
 
         // ---------------------------------------------------------- TABLEAU
@@ -91,17 +97,14 @@ namespace ProjetFinalWeb.Controllers
             // Préférences par défaut (courriels actifs, 12 DVDs par page)
             await PersonnalisationController.InitialiserParDefautAsync(_db, utilisateur.Id);
 
-            // Courriel de confirmation (page simulée)
             string typeTexte = utilisateur.TypeUtilisateur == "S" ? "superutilisateur" : "utilisateur";
-            var notification = new NotificationViewModel
-            {
-                Operation = "Enregistrement d'un utilisateur",
-                Sujet = "Votre compte a été créé",
-                Corps = $"Bonjour {utilisateur.UserName}, votre compte {typeTexte} a été créé. " +
-                        $"Vous pouvez maintenant vous connecter avec votre prénom ou votre courriel " +
-                        $"et le mot de passe qui vous a été remis par l'administrateur.",
-                Destinataires = new List<string> { utilisateur.Email! }
-            };
+            var notification = await _notifications.EnvoyerNotificationAsync(
+                operation: "Enregistrement d'un utilisateur",
+                sujet: "Votre compte a été créé",
+                corps: $"Bonjour {utilisateur.UserName}, votre compte {typeTexte} a été créé. " +
+                       $"Vous pouvez maintenant vous connecter avec votre prénom ou votre courriel " +
+                       $"et le mot de passe qui vous a été remis par l'administrateur.",
+                destinataires: new List<string> { utilisateur.Email! });
             TempData["Notification"] = JsonSerializer.Serialize(notification);
             TempData["Succes"] = $"L'utilisateur « {utilisateur.UserName} » a été ajouté.";
 
